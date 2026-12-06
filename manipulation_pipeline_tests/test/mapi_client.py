@@ -32,7 +32,11 @@ import rclpy
 import rclpy.node
 from action_msgs.msg import GoalStatus
 from controller_manager_msgs.srv import ListControllers
-from manipulation_pipeline_interfaces.action import MoveToNamedPose, MoveToPose
+from manipulation_pipeline_interfaces.action import (
+    ExecutePath,
+    MoveToNamedPose,
+    MoveToPose,
+)
 from rclpy.action import ActionClient
 from rclpy.duration import Duration
 
@@ -69,6 +73,7 @@ class MapiClient:
     _ACTIONS = {
         "move_to_named_pose": MoveToNamedPose,
         "move_to_pose": MoveToPose,
+        "execute_path": ExecutePath,
     }
 
     def __init__(self, node: rclpy.node.Node, ns: str = "manipulation_pipeline"):

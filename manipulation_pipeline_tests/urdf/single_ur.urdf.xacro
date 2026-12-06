@@ -2,11 +2,34 @@
 
 <robot xmlns:xacro="http://wiki.ros.org/xacro" name="single_ur">
 
+    <material name="obstacle">
+        <color rgba="1 0 0 1" />
+    </material>
+
     <xacro:include filename="$(find manipulation_pipeline_tests)/urdf/ur_simple.urdf.xacro" />
     <xacro:include filename="$(find ur_description)/urdf/ros2_control_mock_hardware.xacro" />
 
     <link name="world" />
 
     <xacro:ur_simple name="ur" ur_type="ur10e" parent="world" />
+
+    <link name="obstacle">
+        <visual>
+            <geometry>
+                <sphere radius="0.1" />
+            </geometry>
+            <material name="obstacle" />
+        </visual>
+        <collision>
+            <geometry>
+                <sphere radius="0.1" />
+            </geometry>
+        </collision>
+    </link>
+    <joint name="obstacle_joint" type="fixed">
+        <parent link="world" />
+        <child link="obstacle" />
+        <origin xyz="-0.5 0 0.5" />
+    </joint>
 
 </robot>
