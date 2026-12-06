@@ -92,3 +92,29 @@ def test_move_to_pose(mapi_client):
             ),
         )
     )
+
+
+@pytest.mark.launch(fixture=launch_description)
+def test_execute_path(mapi_client):
+    mapi_client.move_to_named_pose(pose_name="test_path")
+    mapi_client.execute_path(
+        path_frame="ur_base_link",
+        path=[
+            Pose(
+                position=Point(x=0.0, y=-0.25, z=0.5),
+                orientation=Quaternion(y=1.0, w=0.0),
+            )
+        ],
+    )
+
+    # Cartesian path leads through obstacle sphere and should fail
+    mapi_client.move_to_named_pose(pose_name="test_path")
+    mapi_client.execute_path_expect_abort(
+        path_frame="ur_base_link",
+        path=[
+            Pose(
+                position=Point(x=-0.5, y=0.25, z=0.5),
+                orientation=Quaternion(y=1.0, w=0.0),
+            )
+        ],
+    )
