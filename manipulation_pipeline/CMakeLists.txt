@@ -17,6 +17,7 @@ find_package(moveit_core REQUIRED)
 find_package(moveit_ros_planning REQUIRED)
 find_package(pilz_industrial_motion_planner REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
 find_package(shape_msgs REQUIRED)
 find_package(tf2_eigen REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
@@ -72,6 +73,7 @@ target_link_libraries(manipulation_pipeline
     pilz_industrial_motion_planner::command_list_manager
     pilz_industrial_motion_planner::planning_context_loader_lin
     rclcpp::rclcpp
+    rclcpp_action::rclcpp_action
     tf2_eigen::tf2_eigen
     tf2_geometry_msgs::tf2_geometry_msgs
     tf2_ros::tf2_ros
