@@ -19,6 +19,9 @@ This package is still work in progress and neither feature complete nor tested i
         <th>
             <a href="https://docs.ros.org/en/kilted">Kilted</a>
         </th>
+        <th>
+            <a href="https://docs.ros.org/en/lyrical">Lyrical</a>
+        </th>
     </tr>
     <tr>
         <td>
@@ -35,6 +38,14 @@ This package is still work in progress and neither feature complete nor tested i
             </a> <br />
             <a href="https://github.com/fzi-forschungszentrum-informatik/manipulation_pipeline/actions/workflows/kilted_testing.yml">
               <img src="https://github.com/fzi-forschungszentrum-informatik/manipulation_pipeline/actions/workflows/kilted_testing.yml/badge.svg?branch=main"alt="Kilted Testing"/>
+            </a>
+        </td>
+        <td>
+            <a href="https://github.com/fzi-forschungszentrum-informatik/manipulation_pipeline/actions/workflows/lyrical_main.yml">
+              <img src="https://github.com/fzi-forschungszentrum-informatik/manipulation_pipeline/actions/workflows/lyrical_main.yml/badge.svg?branch=main" alt="Lyrical Main"/>
+            </a> <br />
+            <a href="https://github.com/fzi-forschungszentrum-informatik/manipulation_pipeline/actions/workflows/lyrical_testing.yml">
+              <img src="https://github.com/fzi-forschungszentrum-informatik/manipulation_pipeline/actions/workflows/lyrical_testing.yml/badge.svg?branch=main" alt="Lyrical Testing"/>
             </a>
         </td>
     </tr>
