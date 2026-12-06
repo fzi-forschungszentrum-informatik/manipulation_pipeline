@@ -299,13 +299,22 @@ Planner::planCartesianSequence(const moveit::core::RobotState& initial_state,
     {
       return robot_trajectory::RobotTrajectoryPtr{};
     }
+
+    // Check for path validity (not done by generator)
+    if (std::vector<std::size_t> invalid_indices;
+        !planning_scene->isPathValid(*res.trajectory, m_group->getName(), true, &invalid_indices))
+    {
+      m_last_error = fmt::format("Invalid path segment {} - {}/{} indices invalid: [{}]",
+                                 i,
+                                 invalid_indices.size(),
+                                 res.trajectory->getWayPointCount(),
+                                 fmt::join(invalid_indices, ","));
+      return robot_trajectory::RobotTrajectoryPtr{};
+    }
+
     trajectories.push_back(res.trajectory);
     start_state = res.trajectory->getLastWayPointPtr();
   }
-
-
-  /*auto trajectories =
-    m_command_list_manager.solve(cloned_planning_scene, m_pilz_pipeline, sequence_req);*/
 
   auto& result = trajectories[0];
   for (std::size_t i = 1; i < trajectories.size(); ++i)
