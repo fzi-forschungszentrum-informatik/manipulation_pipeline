@@ -35,6 +35,9 @@ from moveit_configs_utils import MoveItConfigsBuilder
 
 def generate_launch_description():
     pkg = FindPackageShare("manipulation_pipeline_tests")
+    controllers_file = PathJoinSubstitution(
+        [pkg, "config", "single_ur", "controllers.yaml"]
+    )
 
     launch_description = LaunchDescription()
 
@@ -43,14 +46,7 @@ def generate_launch_description():
         Node(
             package="controller_manager",
             executable="ros2_control_node",
-            parameters=[
-                ParameterFile(
-                    PathJoinSubstitution(
-                        [pkg, "config", "single_ur", "controllers.yaml"]
-                    ),
-                    allow_substs=True,
-                ),
-            ],
+            parameters=[ParameterFile(controllers_file, allow_substs=True)],
             output="screen",
             emulate_tty=True,
         )
@@ -85,6 +81,8 @@ def generate_launch_description():
             arguments=[
                 "joint_state_broadcaster",
                 "joint_trajectory_controller",
+                "--param-file",
+                controllers_file,
             ],
             output="screen",
             emulate_tty=True,
