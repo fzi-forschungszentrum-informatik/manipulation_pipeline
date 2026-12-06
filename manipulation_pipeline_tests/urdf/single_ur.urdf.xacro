@@ -7,11 +7,12 @@
     </material>
 
     <xacro:include filename="$(find manipulation_pipeline_tests)/urdf/ur_simple.urdf.xacro" />
-    <xacro:include filename="$(find ur_description)/urdf/ros2_control_mock_hardware.xacro" />
+    <xacro:include filename="$(find manipulation_pipeline_tests)/urdf/simple_gripper.urdf.xacro" />
 
     <link name="world" />
 
     <xacro:ur_simple name="ur" ur_type="ur10e" parent="world" />
+    <xacro:simple_gripper name="gripper" parent="ur_tool0" />
 
     <link name="obstacle">
         <visual>

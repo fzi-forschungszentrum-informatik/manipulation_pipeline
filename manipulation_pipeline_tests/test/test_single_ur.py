@@ -63,13 +63,15 @@ def launch_description():
 
 @pytest.mark.launch(fixture=launch_description)
 def test_move_to_named_pose(mapi_client):
-    mapi_client.move_to_named_pose(pose_name="home")
-    mapi_client.move_to_named_pose_expect_abort(pose_name="non_existent_pose")
+    mapi_client.move_to_named_pose(pose_name="home", joint_group="ur")
+    mapi_client.move_to_named_pose_expect_abort(
+        pose_name="non_existent_pose", joint_group="ur"
+    )
     mapi_client.move_to_named_pose(pose_name="test_1", joint_group="ur")
     mapi_client.move_to_named_pose_expect_abort(
         pose_name="home", joint_group="none_existent_group"
     )
-    mapi_client.move_to_named_pose(pose_name="test_2")
+    mapi_client.move_to_named_pose(pose_name="test_2", joint_group="ur")
 
 
 @pytest.mark.launch(fixture=launch_description)
@@ -96,7 +98,7 @@ def test_move_to_pose(mapi_client):
 
 @pytest.mark.launch(fixture=launch_description)
 def test_execute_path(mapi_client):
-    mapi_client.move_to_named_pose(pose_name="test_path")
+    mapi_client.move_to_named_pose(pose_name="test_path", joint_group="ur")
     mapi_client.execute_path(
         path_frame="ur_base_link",
         path=[
@@ -108,7 +110,7 @@ def test_execute_path(mapi_client):
     )
 
     # Cartesian path leads through obstacle sphere and should fail
-    mapi_client.move_to_named_pose(pose_name="test_path")
+    mapi_client.move_to_named_pose(pose_name="test_path", joint_group="ur")
     mapi_client.execute_path_expect_abort(
         path_frame="ur_base_link",
         path=[

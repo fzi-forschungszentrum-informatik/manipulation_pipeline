@@ -81,6 +81,7 @@ def generate_launch_description():
             arguments=[
                 "joint_state_broadcaster",
                 "joint_trajectory_controller",
+                "gripper_controller",
                 "--param-file",
                 controllers_file,
             ],

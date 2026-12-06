@@ -17,3 +17,6 @@ joint_limits:
   ur_wrist_3_joint:
     has_acceleration_limits: true
     max_acceleration: 5.0
+  gripper:
+    has_acceleration_limits: true
+    max_acceleration: 5.0
