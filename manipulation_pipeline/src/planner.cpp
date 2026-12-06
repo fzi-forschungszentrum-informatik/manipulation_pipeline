@@ -200,6 +200,7 @@ Planner::planCartesianSequence(const moveit::core::RobotState& initial_state,
               waypoint_frame.c_str());
   if (waypoints.empty())
   {
+    m_last_error = "Cartesian pose sequence is empty";
     return robot_trajectory::RobotTrajectoryPtr{};
   }
 
@@ -297,6 +298,9 @@ Planner::planCartesianSequence(const moveit::core::RobotState& initial_state,
     trajectory_generator.generate(planning_scene, req, res);
     if (res.error_code != res.error_code.SUCCESS)
     {
+      m_last_error = fmt::format("Unable to generate LIN segment {}: {}",
+                                 i,
+                                 moveit::core::errorCodeToString(res.error_code));
       return robot_trajectory::RobotTrajectoryPtr{};
     }
 
