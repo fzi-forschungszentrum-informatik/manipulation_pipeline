@@ -72,7 +72,7 @@
         <joint name="${name}_tip_joint" type="fixed">
             <parent link="${name}" />
             <child link="${name}_tip" />
-            <origin xyz="0 0 ${length+0.05/2}" />
+            <origin xyz="0 0 ${length+0.05}" rpy="0 0 0" />
         </joint>
 
         <ros2_control name="${name}" type="system">

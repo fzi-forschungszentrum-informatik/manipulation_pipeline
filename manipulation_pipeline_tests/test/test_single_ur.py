@@ -144,3 +144,45 @@ def test_actuate_tool(mapi_client):
     mapi_client.actuate_tool(
         command=ToolCommand(command=ToolCommand.COMMAND_DWELL, dwell_duration=1.0)
     )
+
+
+@pytest.mark.launch(fixture=launch_description)
+def test_pick_place(mapi_client):
+    assert mapi_client.spawn_object(
+        name="box",
+        path="package://manipulation_pipeline_tests/meshes/test_box.stl",
+        pose=PoseStamped(
+            header=Header(frame_id="ur_base_link"),
+            pose=Pose(position=Point(x=0.5), orientation=Quaternion(x=1.0, w=0.0)),
+        ),
+    ).success
+
+    # Open gripper before grasping, as there otherwise is a collision with the jaw
+    mapi_client.actuate_tool(
+        command=ToolCommand(
+            command=ToolCommand.COMMAND_JOINT,
+            joint_cmd=JointState(name=["gripper"], position=[0.1]),
+        )
+    )
+
+    mapi_client.grasp(
+        object_name="box",
+        tip="gripper_tip",
+        grasp_action=ToolCommand(
+            command=ToolCommand.COMMAND_JOINT,
+            joint_cmd=JointState(name=["gripper"], position=[0.05]),
+        ),
+    )
+
+    mapi_client.place(
+        pose=PoseStamped(
+            header=Header(frame_id="ur_base_link"),
+            pose=Pose(
+                position=Point(x=0.5, y=0.1), orientation=Quaternion(x=1.0, w=0.0)
+            ),
+        ),
+        release_action=ToolCommand(
+            command=ToolCommand.COMMAND_JOINT,
+            joint_cmd=JointState(name=["gripper"], position=[0.1]),
+        ),
+    )

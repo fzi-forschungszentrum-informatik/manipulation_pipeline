@@ -29,6 +29,7 @@ are defined
         <link name="gripper" />
         <link name="gripper_jaw_a" />
         <link name="gripper_jaw_b" />
+        <link name="gripper_tip" />
         <joint name="gripper" />
     </group>
     <!--GROUP

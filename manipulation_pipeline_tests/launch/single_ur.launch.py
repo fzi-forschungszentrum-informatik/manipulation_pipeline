@@ -94,7 +94,7 @@ def generate_launch_description():
     moveit_config = (
         MoveItConfigsBuilder("single_ur", package_name="manipulation_pipeline_tests")
         .planning_pipelines(pipelines=["ompl", "pilz_industrial_motion_planner"])
-        .planning_scene_monitor()
+        .planning_scene_monitor(publish_robot_description_semantic=True)
         .trajectory_execution(file_path="config/single_ur/moveit_controllers.yaml")
         .robot_description_kinematics(file_path="config/single_ur/kinematics.yaml")
         .joint_limits(file_path="config/single_ur/joint_limits.yaml")
