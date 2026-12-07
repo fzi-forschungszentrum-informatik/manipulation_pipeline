@@ -1,0 +1,93 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://wiki.ros.org/xacro">
+
+    <material name="simple_gripper_grey">
+        <color rgba="0.8 0.8 0.8 1.0" />
+    </material>
+
+    <xacro:macro name="simple_gripper_jaw" params="name">
+        <link name="${name}">
+            <visual>
+                <geometry>
+                    <box size="0.02 0.075 0.05" />
+                </geometry>
+                <origin xyz="${0.02/2} 0 ${0.05/2}" />
+                <material name="simple_gripper_grey" />
+            </visual>
+            <collision>
+                <geometry>
+                    <box size="0.02 0.075 0.05" />
+                </geometry>
+                <origin xyz="${0.02/2} 0 ${0.05/2}" />
+            </collision>
+        </link>
+    </xacro:macro>
+
+    <xacro:macro name="simple_gripper" params="name parent">
+
+        <xacro:property name="length" value="0.1" />
+        <xacro:property name="stroke" value="0.15" />
+
+        <link name="${name}">
+            <visual>
+                <geometry>
+                    <box size="0.15 0.1 0.1" />
+                </geometry>
+                <origin xyz="0 0 ${length/2}" />
+                <material name="simple_gripper_grey" />
+            </visual>
+            <collision>
+                <geometry>
+                    <box size="0.2 0.1 0.1" />
+                </geometry>
+                <origin xyz="0 0 ${length/2}" />
+            </collision>
+        </link>
+        <joint name="${name}_parent_joint" type="fixed">
+            <parent link="${parent}" />
+            <child link="${name}" />
+        </joint>
+
+        <xacro:simple_gripper_jaw name="${name}_jaw_a" />
+        <joint name="${name}_jaw_a_joint" type="prismatic">
+            <parent link="${name}" />
+            <child link="${name}_jaw_a" />
+            <origin xyz="0 0 ${length}" />
+            <axis xyz="1 0 0" />
+            <limit lower="0.0" upper="${stroke/2}" effort="10" velocity="${stroke}" />
+            <mimic joint="${name}" multiplier="0.5" offset="0.0" />
+        </joint>
+
+        <xacro:simple_gripper_jaw name="${name}_jaw_b" />
+        <joint name="${name}" type="prismatic">
+            <parent link="${name}_jaw_a" />
+            <child link="${name}_jaw_b" />
+            <origin xyz="0 0 0" rpy="0 0 ${pi}" />
+            <axis xyz="1 0 0" />
+            <limit lower="0.0" upper="${stroke}" effort="20" velocity="${2*stroke}" />
+        </joint>
+
+        <link name="${name}_tip" />
+        <joint name="${name}_tip_joint" type="fixed">
+            <parent link="${name}" />
+            <child link="${name}_tip" />
+            <origin xyz="0 0 ${length+0.05}" rpy="0 0 0" />
+        </joint>
+
+        <ros2_control name="${name}" type="system">
+            <hardware>
+                <plugin>mock_components/GenericSystem</plugin>
+            </hardware>
+            <joint name="${name}">
+                <command_interface name="position" />
+                <state_interface name="position">
+                    <param name="initial_value">0.0</param>
+                </state_interface>
+                <state_interface name="velocity" />
+            </joint>
+        </ros2_control>
+
+    </xacro:macro>
+
+</robot>

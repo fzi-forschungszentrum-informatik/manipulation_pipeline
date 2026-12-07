@@ -36,6 +36,8 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
 from launch_testing.actions import ReadyToTest
+from manipulation_pipeline_interfaces.msg import ToolCommand
+from sensor_msgs.msg import JointState
 from std_msgs.msg import Header
 
 
@@ -63,13 +65,15 @@ def launch_description():
 
 @pytest.mark.launch(fixture=launch_description)
 def test_move_to_named_pose(mapi_client):
-    mapi_client.move_to_named_pose(pose_name="home")
-    mapi_client.move_to_named_pose_expect_abort(pose_name="non_existent_pose")
+    mapi_client.move_to_named_pose(pose_name="home", joint_group="ur")
+    mapi_client.move_to_named_pose_expect_abort(
+        pose_name="non_existent_pose", joint_group="ur"
+    )
     mapi_client.move_to_named_pose(pose_name="test_1", joint_group="ur")
     mapi_client.move_to_named_pose_expect_abort(
         pose_name="home", joint_group="none_existent_group"
     )
-    mapi_client.move_to_named_pose(pose_name="test_2")
+    mapi_client.move_to_named_pose(pose_name="test_2", joint_group="ur")
 
 
 @pytest.mark.launch(fixture=launch_description)
@@ -96,7 +100,7 @@ def test_move_to_pose(mapi_client):
 
 @pytest.mark.launch(fixture=launch_description)
 def test_execute_path(mapi_client):
-    mapi_client.move_to_named_pose(pose_name="test_path")
+    mapi_client.move_to_named_pose(pose_name="test_path", joint_group="ur")
     mapi_client.execute_path(
         path_frame="ur_base_link",
         path=[
@@ -108,7 +112,7 @@ def test_execute_path(mapi_client):
     )
 
     # Cartesian path leads through obstacle sphere and should fail
-    mapi_client.move_to_named_pose(pose_name="test_path")
+    mapi_client.move_to_named_pose(pose_name="test_path", joint_group="ur")
     mapi_client.execute_path_expect_abort(
         path_frame="ur_base_link",
         path=[
@@ -117,4 +121,68 @@ def test_execute_path(mapi_client):
                 orientation=Quaternion(y=1.0, w=0.0),
             )
         ],
+    )
+
+
+@pytest.mark.launch(fixture=launch_description)
+def test_actuate_tool(mapi_client):
+    # Move grippper
+    mapi_client.actuate_tool(
+        command=ToolCommand(
+            command=ToolCommand.COMMAND_JOINT,
+            joint_cmd=JointState(name=["gripper"], position=[0.1]),
+        )
+    )
+    mapi_client.actuate_tool(
+        command=ToolCommand(
+            command=ToolCommand.COMMAND_JOINT,
+            joint_cmd=JointState(name=["gripper"], position=[0.0]),
+        )
+    )
+
+    # Dwell
+    mapi_client.actuate_tool(
+        command=ToolCommand(command=ToolCommand.COMMAND_DWELL, dwell_duration=1.0)
+    )
+
+
+@pytest.mark.launch(fixture=launch_description)
+def test_pick_place(mapi_client):
+    assert mapi_client.spawn_object(
+        name="box",
+        path="package://manipulation_pipeline_tests/meshes/test_box.stl",
+        pose=PoseStamped(
+            header=Header(frame_id="ur_base_link"),
+            pose=Pose(position=Point(x=0.5), orientation=Quaternion(x=1.0, w=0.0)),
+        ),
+    ).success
+
+    # Open gripper before grasping, as there otherwise is a collision with the jaw
+    mapi_client.actuate_tool(
+        command=ToolCommand(
+            command=ToolCommand.COMMAND_JOINT,
+            joint_cmd=JointState(name=["gripper"], position=[0.1]),
+        )
+    )
+
+    mapi_client.grasp(
+        object_name="box",
+        tip="gripper_tip",
+        grasp_action=ToolCommand(
+            command=ToolCommand.COMMAND_JOINT,
+            joint_cmd=JointState(name=["gripper"], position=[0.05]),
+        ),
+    )
+
+    mapi_client.place(
+        pose=PoseStamped(
+            header=Header(frame_id="ur_base_link"),
+            pose=Pose(
+                position=Point(x=0.5, y=0.1), orientation=Quaternion(x=1.0, w=0.0)
+            ),
+        ),
+        release_action=ToolCommand(
+            command=ToolCommand.COMMAND_JOINT,
+            joint_cmd=JointState(name=["gripper"], position=[0.1]),
+        ),
     )

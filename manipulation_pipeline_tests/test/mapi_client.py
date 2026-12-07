@@ -33,10 +33,14 @@ import rclpy.node
 from action_msgs.msg import GoalStatus
 from controller_manager_msgs.srv import ListControllers
 from manipulation_pipeline_interfaces.action import (
+    ActuateTool,
     ExecutePath,
+    Grasp,
     MoveToNamedPose,
     MoveToPose,
+    Place,
 )
+from manipulation_pipeline_interfaces.srv import SpawnObject
 from rclpy.action import ActionClient
 from rclpy.duration import Duration
 
@@ -74,7 +78,11 @@ class MapiClient:
         "move_to_named_pose": MoveToNamedPose,
         "move_to_pose": MoveToPose,
         "execute_path": ExecutePath,
+        "actuate_tool": ActuateTool,
+        "grasp": Grasp,
+        "place": Place,
     }
+    _SERVICES = {"spawn_object": SpawnObject}
 
     def __init__(self, node: rclpy.node.Node, ns: str = "manipulation_pipeline"):
         self._node = node
@@ -87,28 +95,43 @@ class MapiClient:
         )
         self._wait_for_controller("joint_trajectory_controller", timeout_sec=30.0)
 
+        # Create service clients
+        def make_method_service(c, t):
+            def method(**kwargs):
+                return self._call_service(c, t, **kwargs)
+
+            return method
+
+        for srv_name, srv_type in self._SERVICES.items():
+            client = _wait_for_service(
+                node, srv_type, f"{ns}/{srv_name}", timeout_sec=20.0
+            )
+
+            setattr(self, f"{srv_name}", make_method_service(client, srv_type))
+
+        # Create action clients
+        def make_method_action(c, t, expected_result):
+            def method(**kwargs):
+                return self._call_action(
+                    c, t, expected_result=expected_result, **kwargs
+                )
+
+            return method
+
         for action_name, action_type in self._ACTIONS.items():
             client = _wait_for_action(
                 node, action_type, f"{ns}/{action_name}", timeout_sec=20.0
             )
 
-            def make_method(c, t, expected_result):
-                def method(**kwargs):
-                    return self._call_action(
-                        c, t, expected_result=expected_result, **kwargs
-                    )
-
-                return method
-
             setattr(
                 self,
                 f"{action_name}",
-                make_method(client, action_type, expected_result="success"),
+                make_method_action(client, action_type, expected_result="success"),
             )
             setattr(
                 self,
                 f"{action_name}_expect_abort",
-                make_method(client, action_type, expected_result="abort"),
+                make_method_action(client, action_type, expected_result="abort"),
             )
 
     def _wait_for_controller(self, controller_name, timeout_sec):
@@ -134,6 +157,18 @@ class MapiClient:
         raise RuntimeError(
             f"Controller {controller_name} not active after {timeout_sec:.1f} seconds"
         )
+
+    def _call_service(self, client, srv_type, **kwargs):
+        req = srv_type.Request(**kwargs)
+        logging.info(f"Sending service request to {client.service_name}: {req}")
+        future = client.call_async(req)
+
+        rclpy.spin_until_future_complete(self._node, future)
+        assert future.done()
+        response = future.result()
+
+        logging.info(f"Received response: {response}")
+        return response
 
     def _call_action(
         self,

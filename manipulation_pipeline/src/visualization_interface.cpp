@@ -229,6 +229,11 @@ std::vector<std::size_t>
 MarkerInterface::addTrajectory(robot_trajectory::RobotTrajectory& trajectory,
                                const std::vector<const moveit::core::LinkModel*>& tip_links)
 {
+  if (tip_links.empty())
+  {
+    return {};
+  }
+
   std::vector<std::size_t> marker_ids;
 
   const auto& robot_model = trajectory.getRobotModel();
@@ -239,7 +244,8 @@ MarkerInterface::addTrajectory(robot_trajectory::RobotTrajectory& trajectory,
 
   for (std::size_t i = 0; i < trajectory.getWayPointCount(); ++i)
   {
-    const auto robot_state = trajectory.getWayPoint(i);
+    auto& robot_state = *trajectory.getWayPointPtr(i);
+    robot_state.updateLinkTransforms();
 
     for (std::size_t tip_i = 0; tip_i < tip_links.size(); ++tip_i)
     {

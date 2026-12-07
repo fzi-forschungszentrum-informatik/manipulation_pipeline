@@ -6,6 +6,9 @@ controller_manager:
     joint_trajectory_controller:
       type: joint_trajectory_controller/JointTrajectoryController
 
+    gripper_controller:
+      type: parallel_gripper_action_controller/GripperActionController
+
 joint_trajectory_controller:
   ros__parameters:
     joints:
@@ -32,3 +35,7 @@ joint_trajectory_controller:
       ur_wrist_1_joint: { trajectory: 0.2, goal: 0.1 }
       ur_wrist_2_joint: { trajectory: 0.2, goal: 0.1 }
       ur_wrist_3_joint: { trajectory: 0.2, goal: 0.1 }
+
+gripper_controller:
+  ros__parameters:
+    joint: gripper

@@ -3,6 +3,7 @@ moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControll
 moveit_simple_controller_manager:
   controller_names:
     - joint_trajectory_controller
+    - gripper_controller
 
   joint_trajectory_controller:
     action_ns: follow_joint_trajectory
@@ -15,3 +16,10 @@ moveit_simple_controller_manager:
       - ur_wrist_1_joint
       - ur_wrist_2_joint
       - ur_wrist_3_joint
+
+  gripper_controller:
+    action_ns: gripper_cmd
+    type: ParallelGripperCommand
+    default: true
+    joints:
+      - gripper

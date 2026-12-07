@@ -3,6 +3,7 @@
 <robot xmlns:xacro="http://wiki.ros.org/xacro">
 
     <xacro:include filename="$(find ur_description)/urdf/ur_macro.xacro" />
+    <xacro:include filename="$(find ur_description)/urdf/ros2_control_mock_hardware.xacro" />
 
     <xacro:macro name="ur_simple" params="name ur_type parent">
         <xacro:ur_robot name="${name}"
