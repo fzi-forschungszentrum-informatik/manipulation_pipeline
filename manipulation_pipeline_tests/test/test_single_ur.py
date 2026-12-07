@@ -36,6 +36,8 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import PathJoinSubstitution
 from launch_ros.substitutions import FindPackageShare
 from launch_testing.actions import ReadyToTest
+from manipulation_pipeline_interfaces.msg import ToolCommand
+from sensor_msgs.msg import JointState
 from std_msgs.msg import Header
 
 
@@ -119,4 +121,26 @@ def test_execute_path(mapi_client):
                 orientation=Quaternion(y=1.0, w=0.0),
             )
         ],
+    )
+
+
+@pytest.mark.launch(fixture=launch_description)
+def test_actuate_tool(mapi_client):
+    # Move grippper
+    mapi_client.actuate_tool(
+        command=ToolCommand(
+            command=ToolCommand.COMMAND_JOINT,
+            joint_cmd=JointState(name=["gripper"], position=[0.1]),
+        )
+    )
+    mapi_client.actuate_tool(
+        command=ToolCommand(
+            command=ToolCommand.COMMAND_JOINT,
+            joint_cmd=JointState(name=["gripper"], position=[0.0]),
+        )
+    )
+
+    # Dwell
+    mapi_client.actuate_tool(
+        command=ToolCommand(command=ToolCommand.COMMAND_DWELL, dwell_duration=1.0)
     )
